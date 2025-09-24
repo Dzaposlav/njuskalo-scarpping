@@ -1,0 +1,58 @@
+# Contract: nbdev Setup Configuration Schema
+
+description: Schema for validating nbdev + Poetry integration setup.
+
+type: object
+
+properties:
+  pyproject.toml:
+    type: object
+    properties:
+      tool.poetry.group.dev.dependencies:
+        type: object
+        required: [nbdev, jupyter, ipykernel, pytest]
+        additionalProperties: true
+  settings.ini:
+    type: object
+    properties:
+      DEFAULT:
+        type: object
+        required: [branch, user, description, keywords, author]
+      build:
+        type: object
+        required: [build_cmd]
+      test:
+        type: object
+        required: [test_cmd]
+      docs:
+        type: object
+        required: [doc_path, doc_url_path]
+      export:
+        type: object
+        required: [src_path, nbs_path, exporters]
+        properties:
+          src_path:
+            const: src
+          nbs_path:
+            const: nbs
+          exporters:
+            type: array
+            items:
+              const: nbdev
+  jupyter_kernels:
+    type: array
+    items:
+      type: object
+      required: [name, display_name]
+      properties:
+        name:
+          const: njuskalo-poetry
+        display_name:
+          const: Njuskalo (Poetry)
+
+required: [pyproject.toml, settings.ini, jupyter_kernels]
+
+examples:
+  - pyproject.toml: {tool: {poetry: {group: {dev: {dependencies: {nbdev: "^0.10.0", jupyter: "^1.0.0"}}}}}}
+    settings.ini: {DEFAULT: {branch: main}, export: {src_path: src, nbs_path: nbs, exporters: [nbdev]}}
+    jupyter_kernels: [{name: njuskalo-poetry, display_name: "Njuskalo (Poetry)"}]
